@@ -6,7 +6,7 @@
 
 ## Task reception
 
-1. The `/start` endpoint of a specific module receives a request
+### 1. The `/start` endpoint of a specific module receives a request
 
 ```python
 @blueprint.route("start", methods=["POST"])
@@ -25,7 +25,7 @@ def start_<task_name>():
     )
 ```
 
-2. The [`shared_routes.receive_task(request)`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/routes.py#L53) parses all the variable needed for the task to run
+### 2. The [`shared_routes.receive_task(request)`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/routes.py#L53) parses all the variable needed for the task to run
 
 ```python
 def receive_task(
@@ -65,7 +65,7 @@ def receive_task(
     )
 ```
 
-3. If existing, a [Dataset](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/dataset.py) containing documents and crops is created
+### 3. If existing, a [Dataset](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/dataset.py) containing documents and crops is created
 
 ```python
 class Dataset:
@@ -91,7 +91,7 @@ class Dataset:
             )
 ```
 
-4. If `Dataset` is new (indicated by `load = False`), one [`Document`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/document.py) is instantiated per each document in `Dataset.documents`
+### 4. If `Dataset` is new (indicated by `load = False`), one [`Document`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/document.py) is instantiated per each document in `Dataset.documents`
 
 ```python
 class Document:
@@ -125,7 +125,7 @@ class Document:
 
 ## Task launch
 
-1. The [`shared_routes.start_task()`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/routes.py#L136) triggers the dramatiq task and returns `tracking_id` to frontend
+### 1. The [`shared_routes.start_task()`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/routes.py#L136) triggers the dramatiq task and returns `tracking_id` to frontend
 
 ```python
 def start_task(task_fct: Actor, experiment_id: str, task_kwargs: dict) -> dict:
@@ -137,7 +137,7 @@ def start_task(task_fct: Actor, experiment_id: str, task_kwargs: dict) -> dict:
     }
 ```
 
-2. The [dramatiq task function](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/tasks.py#L90) is launched and creates an instance of the task class (inheriting from [`LoggedTask`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/tasks.py#L21)) that will really perform the treatment on the Dataset (order of additional parameters in task_kwargs doesn't really matter)
+### 2. The [dramatiq task function](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/tasks.py#L90) is launched and creates an instance of the task class (inheriting from [`LoggedTask`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/tasks.py#L21)) that will really perform the treatment on the Dataset (order of additional parameters in task_kwargs doesn't really matter)
 
 ```python
 @dramatiq.actor(
@@ -237,7 +237,7 @@ class LoggedTask(LoggingTaskMixin):
         self.error_list: List[str] = []
 ```
 
-3. Specific Task Class `run_task()` method is called and downloads document file by calling [`document.download()`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/document.py#L251) on each `TaskClass.dataset.documents`
+### 3. Specific Task Class `run_task()` method is called and downloads document file by calling [`document.download()`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/document.py#L251) on each `TaskClass.dataset.documents`
 
 ```python
 def download(self) -> None:
@@ -257,11 +257,13 @@ def download(self) -> None:
         raise ValueError(f"Unknown document type: {self.dtype}")
 ```
 
-4. Task Class does its thing in the `run_task` method: if intermediary results must be send to front, one can use `self.notifier("PROGRESS", output=results)`, for instance when several documents are processed in the same Dataset and one want to dispatch the result for one Document before waiting for completion
+### 4. Task Class does its thing in the `run_task` method: if intermediary results must be send to front, one can use `self.notifier("PROGRESS", output=results)`
+
+This is useful for instance when several documents are processed in the same Dataset and one want to dispatch the result for one Document before waiting for completion
 
 ## Task completion
 
-10. After Task Class `run_task()` method terminates in the `<task_fct>`, any value returned by the function is then dispatched to the frontend using `@notifying` decorator. 
+### 10. After Task Class `run_task()` method terminates in the `<task_fct>`, any value returned by the function is then dispatched to the frontend using `@notifying` decorator. 
 
 Return value will be contained in the `output` key of the data: it should contain the results of the task as an URL or a list of URLs exposing result files to be downloaded. It can also contain a `dataset` key for the dataset download url
 
