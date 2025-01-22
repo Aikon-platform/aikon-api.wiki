@@ -1,6 +1,10 @@
 # Task workflow
 
-### Task reception
+> 1. [Task reception](https://github.com/Aikon-platform/discover-api/wiki#task-reception)
+> 2. [Task launch](https://github.com/Aikon-platform/discover-api/wiki#task-launch)
+> 1. [Task completion](https://github.com/Aikon-platform/discover-api/wiki#task-completion)
+
+## Task reception
 
 1. The `/start` endpoint of a specific module receives a request
 
@@ -119,7 +123,7 @@ class Document:
         )
 ```
 
-### Task start
+## Task launch
 
 1. The [`shared_routes.start_task()`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/routes.py#L136) triggers the dramatiq task and returns `tracking_id` to frontend
 
@@ -253,7 +257,19 @@ def download(self) -> None:
         raise ValueError(f"Unknown document type: {self.dtype}")
 ```
 
+4. Task Class does its thing in the `run_task` method: if intermediary results must be send to front, one can use `self.notifier("PROGRESS", output=results)`, for instance when several documents are processed in the same Dataset and one want to dispatch the result for one Document before waiting for completion
 
-9. API `TaskClass` does its thing in the `run_task` method, if intermediary results must be send to front, one can use `self.notifier("PROGRESS", output=results)`
+## Task completion
 
-10. API `TaskClass.run_task()` terminates in the `<dramatiq_task_fct>`: any value returned by the `<dramatiq_task_fct>` is then dispatched to the frontend by @notifying decorator, results are stored in the `output` key of the data as an URL or a list of URLs exposing the result file
+10. After Task Class `run_task()` method terminates in the `<task_fct>`, any value returned by the function is then dispatched to the frontend using `@notifying` decorator. 
+
+Return value will be contained in the `output` key of the data: it should contain the results of the task as an URL or a list of URLs exposing result files to be downloaded. It can also contain a `dataset` key for the dataset download url
+
+```python
+success = <task_class_instance>.run_task()
+if success:
+    return {
+        "dataset_url": dataset.get_absolute_url(),
+        "annotations": <task_class_instance>.results_url,
+    }
+```
