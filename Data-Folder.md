@@ -34,7 +34,9 @@ Those three folders store data on specific tasks. Each contains at least 2 subfo
 - `models/` stores the model files for this task (`*.pt`)
 - `results/` stores the result of experiments. Data structure can change depending on type of tasks. Typically, there is one folder or one JSON file per experiment, containing the results.
 
-**NOTE**: there may be more (or less) task folders if your API implements more task types (i.e., DTI Clustering).
+**NOTES**:
+- there may be more (or less) task folders if your API implements more algorithms (i.e., DTI Clustering).
+- the structure of each task folder can changwe, but they all contain at least the `models/` and `results/` folders.
 
 ---
 
