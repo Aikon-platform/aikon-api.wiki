@@ -1,6 +1,8 @@
-# Data folder
+# Data folder and document management in AIKON API
 
 This document describes how data is organised inside the API's `data/` folder.
+
+---
 
 ## Tree
 
@@ -23,6 +25,8 @@ This document describes how data is organised inside the API's `data/` folder.
 └── yolotmp
 ```
 
+---
+
 ## Task folders: `regions/`, `similarity/`, `vectorization/`
 
 Those three folders store data on specific tasks. Each contains at least 2 subfolders:
@@ -31,6 +35,8 @@ Those three folders store data on specific tasks. Each contains at least 2 subfo
 - `results/` stores the result of experiments. Data structure can change depending on type of tasks. Typically, there is one folder or one JSON file per experiment, containing the results.
 
 **NOTE**: there may be more (or less) task folders if your API implements more task types (i.e., DTI Clustering).
+
+---
 
 ## `shared/` folder
 
