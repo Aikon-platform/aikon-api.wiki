@@ -1,0 +1,100 @@
+# Data folder
+
+This document describes how data is organised inside the API's `data/` folder.
+
+## Tree
+
+```
+├── regions
+│   └── models
+├── similarity
+│   ├── models
+│   └── results
+├── vectorization
+│   ├── models
+│   └── results
+├── shared
+│   ├── datasets
+│   └── documents
+│       ├── iiif
+│       ├── pdf
+│       ├── zip
+│       └── url_list
+└── yolotmp
+```
+
+## Task folders: `regions/`, `similarity/`, `vectorization/`
+
+Those three folders store data on specific tasks. Each contains at least 2 subfolders:
+
+- `models/` stores the model files for this task (`*.pt`)
+- `results/` stores the result of experiments. Data structure can change depending on type of tasks. Typically, there is one folder or one JSON file per experiment, containing the results.
+
+**NOTE**: there may be more (or less) task folders if your API implements more task types (i.e., DTI Clustering).
+
+## `shared/` folder
+
+`shared/` contains data on the documents, not on the processings. Its 2 subfolders are:
+
+- `datasets/`: is used to group together several documents
+- `documents/` describes single documents
+
+### `documents/`
+
+The structure of the `documents/` folder is:
+
+```
+documents/<data-type>/<doc-uid>/
+```
+
+=> a `<data-type>` folder describing the type of the document (PDF, IIIF...), and a `<doc-id>` folder containing info on a single document.
+
+The structure of each `<doc-id>/` folder is:
+
+```
+<data-type>
+└── <doc-id>
+    ├── annotations
+    │   └── <annotation-id>.json
+    ├── images
+    │   └── <image-name>.jpg
+    ├── images.json
+    └── metadata.json
+
+```
+
+Where:
+- `<doc-id>/annotations` contains JSON files with Regions annotations for a document. Those JSON files contain the result of a single region extraction.
+- `images` contains 
+    - all the image files
+    - if images were downloaded using IIIF images, an `info.json` mapping each image filename to its download URL
+- `images.json` stores info on each image (path, ID, source URL, page number)
+- `metadata.json` stores info on the document itself
+
+### `datasets/`
+
+The structure of the `datasets/` folder is: 
+
+```
+datasets/
+└── <dataset-uid>
+    ├── info.json
+    └── <other>.json
+```
+
+=> 1 folder per dataset, each folder containing an `info.json` with data on the dataset, and 0 or more `<other>.json` describing the results of tasks on the dataset.
+
+The role of the `info.json` is to link several `documents` (in the `documents/` folder) together. Its structure is:
+
+```js
+{
+    "uid": "e9ab34cf592ea5fdaa0ea7e80e331f0e678509da76b6d5028dcc4f65b239f2c1",
+    "documents": [
+        {
+            "uid": <doc-id>,
+            "type": "zip",
+            "src": <download URL for the document>
+        }
+    ]
+}
+```
