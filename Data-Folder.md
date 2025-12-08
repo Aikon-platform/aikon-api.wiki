@@ -44,8 +44,14 @@ Those three folders store data on specific tasks. Each contains at least 2 subfo
 
 `shared/` contains data on the documents, not on the processings. Its 2 subfolders are:
 
-- `datasets/`: is used to group together several documents
-- `documents/` describes single documents
+- `datasets/`: describes collections of one or more Documents.
+- `documents/`: describes single a document.
+
+**Notes**:
+- In the API, tasks are applied to datasets, not to documents. 
+- Datasets contain 1+ document(s)
+- A single Document may be present in several Datasets.
+- See [./Task-workflow.md] for more info on how documents and datasets are created.
 
 ### `documents/`
 
