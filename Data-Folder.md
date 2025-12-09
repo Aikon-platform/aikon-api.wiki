@@ -72,18 +72,27 @@ The structure of each `<doc-id>/` folder is:
     │   └── <annotation-id>.json
     ├── images
     │   └── <image-name>.jpg
-    ├── images.json
     └── metadata.json
 
 ```
 
 Where:
 - `<doc-id>/annotations` contains JSON files with Regions annotations for a document. Those JSON files contain the result of a single region extraction.
-- `images` contains 
-    - all the image files
-    - if images were downloaded using IIIF images, an `info.json` mapping each image filename to its download URL
+- `images` contains all the image files
+
+Metadata JSON files can also be included and vary with the `data-type`:
+
+- `images/info.json` maps each image to its IIIF download URL, if images are downloaded using IIIF.
 - `images.json` stores info on each image (path, ID, source URL, page number)
 - `metadata.json` stores info on the document itself
+
+
+|        | `metadata.json` | `images.json` | `images/info.json`|
+|--------|-----------------|---------------|-------------------|
+|ZIP     | ✅              | ❌            | ❌                |
+|PDF     | ✅              | ❌            | ❌                |
+|URL_LIST| ✅              | ✅            | ❌                |
+|IIIF    | ✅              | ✅            | ✅                |
 
 ### `datasets/`
 
