@@ -12,7 +12,7 @@
 @blueprint.route("start", methods=["POST"])
 @shared_routes.error_wrapper
 def start_<task_name>():
-    experiment_id, notify_url, dataset, param = shared_routes.receive_task(request)
+    experiment_id, notify_url, dataset, param = shared_routes.receive_task(request) # ⬅️ STEP 2
 
     return shared_routes.start_task(
         <task_fct>,
@@ -65,63 +65,63 @@ def receive_task(
     )
 ```
 
-### 3. If existing, a [Dataset](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/dataset.py) containing documents and crops is created
-
-```python
-class Dataset:
-    def __init__(
-        self,
-        uid: str = None,
-        path: Union[Path, str] = None,
-        documents: Optional[List[dict]] = None,
-        load: bool = False,
-        crops: Optional[List[dict]] = None,
-    ):
-        ...
-
-        if path is None:
-            path = DATASETS_PATH / self.base_uid
-        self.path = Path(path)
-
-        if load:
-            self.load()
-        else:
-            self.documents: Optional[List[Document]] = (
-                [Document.from_dict(doc) for doc in documents] if documents else None
-            )
-```
-
-### 4. If `Dataset` is new (indicated by `load = False`), one [`Document`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/document.py) is instantiated per each document in `Dataset.documents`
-
-```python
-class Document:
-    def __init__(
-        self,
-        uid: str = None,
-        dtype: str = "zip",
-        path: Path | str = None,
-        src: Optional[str] = None,
-    ):
-        self.uid = sanitize_str(uid if uid is not None else src)
-        self.path = Path(path if path is not None else DOCUMENTS_PATH / dtype / uid)
-        self.src = src
-        self.dtype = dtype
-        self._images = []
-
-    @classmethod
-    def from_dict(cls, doc_dict: dict) -> "Document":
-        """
-        Create a new Document from a dictionary
-        doc_dict = {
-            "type": "zip | pdf | img | url_list | iiif",
-            "src": "documents_to_be_downloaded",
-            ?"uid": "optional custom_id"
-        }
-        """
-        return Document(
-            doc_dict.get("uid", None), doc_dict["type"], src=doc_dict["src"]
-        )
-```
+> **If existing, a [Dataset](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/dataset.py) containing documents and crops is created**
+> 
+> ```python
+> class Dataset:
+>     def __init__(
+>         self,
+>         uid: str = None,
+>         path: Union[Path, str] = None,
+>         documents: Optional[List[dict]] = None,
+>         load: bool = False,
+>         crops: Optional[List[dict]] = None,
+>     ):
+>         ...
+> 
+>         if path is None:
+>             path = DATASETS_PATH / self.base_uid
+>         self.path = Path(path)
+> 
+>         if load:
+>             self.load()
+>         else:
+>             self.documents: Optional[List[Document]] = (
+>                 [Document.from_dict(doc) for doc in documents] if documents else None
+>             )
+> ```
+> 
+> **If `Dataset` is new (indicated by `load = False`), one [`Document`](https://github.com/Aikon-platform/discover-api/blob/main/app/shared/dataset/document.py) is instantiated per each document in `Dataset.documents`**
+> 
+> ```python
+> class Document:
+>     def __init__(
+>         self,
+>         uid: str = None,
+>         dtype: str = "zip",
+>         path: Path | str = None,
+>         src: Optional[str] = None,
+>     ):
+>         self.uid = sanitize_str(uid if uid is not None else src)
+>         self.path = Path(path if path is not None else DOCUMENTS_PATH / dtype / uid)
+>         self.src = src
+>         self.dtype = dtype
+>         self._images = []
+> 
+>     @classmethod
+>     def from_dict(cls, doc_dict: dict) -> "Document":
+>         """
+>         Create a new Document from a dictionary
+>         doc_dict = {
+>             "type": "zip | pdf | img | url_list | iiif",
+>             "src": "documents_to_be_downloaded",
+>             ?"uid": "optional custom_id"
+>         }
+>         """
+>         return Document(
+>             doc_dict.get("uid", None), doc_dict["type"], src=doc_dict["src"]
+>         )
+> ```
 
 ## Task launch
 
