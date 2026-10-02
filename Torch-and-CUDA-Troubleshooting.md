@@ -137,12 +137,12 @@ properly installed on both dockerized builds and local builds.
 
 ```bash
 # test in docker
-$ bash api/scripts/test_torch.sh --docker
+$ bash ./scripts/test_torch.sh --docker
   * torch version: 2.14.1+cu126
   * cuda available: True
 
 # test on local
-$ bash api/scripts/test_torch.sh
+$ bash ./scripts/test_torch.sh
   * torch version: 2.14.1+cu126
   * cuda available: True
 ```
