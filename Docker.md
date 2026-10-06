@@ -44,6 +44,22 @@ About the **GPU-related environment variables**:
 
 ---
 
+## Running the app
+
+Once build step has completed, you can just run the image with:
+
+```bash
+python run.py
+```
+
+And stop it with:
+
+```bash
+python run.py down
+```
+
+---
+
 ## Dockerfile
 
 The Dockerfile can be found in [`docker/Dockerfile`](https://github.com/Aikon-platform/aikon-api/blob/main/docker/Dockerfile).
